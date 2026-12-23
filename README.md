@@ -1,22 +1,14 @@
 # domain_mcp
 
-Domain MCP server: read-only tools the orchestrator uses.
+Domain MCP server: read-only tools the orchestrator uses to build an `AgentTask`.
 
 - **Owner:** B
 - **Port:** 8101
 
-## Endpoints
+MCP endpoint `/mcp`, health check `GET /health`. Tools: `get_at_risk_batches`, `get_stock`,
+`get_day_context(sim_day)`, `get_lessons(situation, k)`, `get_posteriors(keys)`.
 
-- `GET /health`
-MCP tools (not HTTP): `get_at_risk_batches`, `get_stock`, `get_day_context`, `get_lessons`, `get_posteriors` (stubs in `app/tools.py`).
+Every upstream answer is checked against `dsd_contracts`, so a contract mistake is reported with the URL
+that made it. Retired and candidate lessons are dropped here, whatever memory returns.
 
-Stub endpoints answer **501** `{"todo": "B"}`; request and response models come from `dsd_contracts.api` (see `docs/spec/03-http-apis.md`).
-
-## Run
-
-```bash
-uv sync --all-packages            # from the repo root
-cd services/domain_mcp
-uv run pytest
-uv run uvicorn app.main:app --reload --port 8101
-```
+Settings: `INVENTORY_URL`, `SIMULATOR_URL`, `MEMORY_URL`, `LOG_LEVEL`. Test: `uv run pytest`
