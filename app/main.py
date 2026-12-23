@@ -1,21 +1,27 @@
-"""domain_mcp (B, :8101): Domain MCP server: read-only tools the orchestrator uses. Stub: endpoints answer 501 until B builds them."""
-from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+"""domain_mcp (B, :8101): read-only MCP tools the orchestrator uses, served at /mcp."""
+import logging
 
+from fastmcp import FastMCP
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+
+from .settings import settings
 from .tools import TOOLS
 
-SERVICE, OWNER = "domain_mcp", "B"
-app = FastAPI(title="domain_mcp", description="Domain MCP server: read-only tools the orchestrator uses")
+SERVICE = "domain_mcp"
+READ_ONLY = {"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False}
+
+logging.basicConfig(level=settings.log_level, format="%(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
+mcp = FastMCP(SERVICE)
+for tool in TOOLS.values():
+    mcp.tool(tool, annotations=READ_ONLY)
 
 
-def todo() -> JSONResponse:
-    return JSONResponse(status_code=501, content={"todo": OWNER})
+@mcp.custom_route("/health", methods=["GET"])
+async def health(_: Request) -> JSONResponse:
+    return JSONResponse({"service": SERVICE, "status": "ok"})
 
 
-@app.get("/health")
-async def health() -> dict:
-    return {"service": SERVICE, "status": "ok"}
-
-
-# MCP tools, not HTTP: see app/tools.py. TODO (B): mount the MCP server.
-assert TOOLS
+app = mcp.http_app()
