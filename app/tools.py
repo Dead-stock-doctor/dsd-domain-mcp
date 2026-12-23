@@ -52,9 +52,13 @@ async def get_day_context(sim_day: Annotated[int, Field(ge=1)]) -> DayContext:
     return await _get(f"{settings.simulator_url}/day/{sim_day}/context", DayContext)
 
 
-async def get_lessons(situation: str, k: Annotated[int, Field(ge=1, le=20)] = 5) -> list[LessonView]:
-    """The active or pinned lessons closest to a situation, pinned first."""
-    lessons = await _get(f"{settings.memory_url}/lessons/search", list[LessonView], situation=situation, k=k)
+async def get_lessons(
+    situation: str, category: str, k: Annotated[int, Field(ge=1, le=20)] = 5
+) -> list[LessonView]:
+    """The active or pinned lessons of a category closest to a situation, pinned first."""
+    # Memory lists pinned lessons first whatever they are about, so the category must be a filter.
+    lessons = await _get(f"{settings.memory_url}/lessons/search", list[LessonView],
+                         situation=situation, category=category, k=k)
     # A retired lesson must never reach an agent, whatever memory returns.
     return [lesson for lesson in lessons if lesson.status in ("active", "pinned")][:k]
 

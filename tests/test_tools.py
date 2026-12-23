@@ -37,11 +37,12 @@ async def test_only_the_contract_tools_are_exposed():
 
 
 async def test_retired_and_candidate_lessons_are_filtered(upstream):
-    replies, _ = upstream
+    replies, requests = upstream
     replies["/lessons/search"] = httpx.Response(
         200, json=[LESSON | {"lesson_id": s, "status": s} for s in ("pinned", "retired", "candidate", "active")]
     )
-    result = await call("get_lessons", {"situation": "milk"})
+    result = await call("get_lessons", {"situation": "milk", "category": "dairy"})
+    assert requests[0].url.params["category"] == "dairy"
     assert [lesson["lesson_id"] for lesson in result["result"]] == ["pinned", "active"]
 
 
