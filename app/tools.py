@@ -49,6 +49,11 @@ async def get_stock() -> list[StockItem]:
 
 async def get_day_context(sim_day: Annotated[int, Field(ge=1)]) -> DayContext:
     """Weather, event and payday flag of a simulated day."""
+    if settings.context_source == "live":
+        try:
+            return await _get(f"{settings.context_url}/context/{sim_day}", DayContext)
+        except ToolError as exc:  # no real record for that day, or the service is down: a run must still go on
+            log.warning(json.dumps({"msg": "context fallback to simulator", "sim_day": sim_day, "error": str(exc)}))
     return await _get(f"{settings.simulator_url}/day/{sim_day}/context", DayContext)
 
 
