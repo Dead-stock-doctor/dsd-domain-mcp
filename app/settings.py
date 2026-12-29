@@ -1,4 +1,6 @@
 """Settings for domain_mcp, read from the environment (see .env.example)."""
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from dsd_common.secrets import load_key_vault
@@ -14,6 +16,10 @@ class Settings(BaseSettings):
     inventory_url: str = "http://inventory:8002"
     simulator_url: str = "http://simulator:8004"
     memory_url: str = "http://memory:8005"
+    # Where get_day_context reads from (D62): "simulator" (default, reproducible) or "live" (the context service,
+    # falling back to the simulator when it has no record or is down).
+    context_source: Literal["simulator", "live"] = "simulator"
+    context_url: str = "http://context:8003"
 
 
 settings = Settings()
