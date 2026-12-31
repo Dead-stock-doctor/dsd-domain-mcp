@@ -1,3 +1,29 @@
+<!-- repo-header -->
+# dsd-domain-mcp
+
+Part of Dead Stock Doctor: the whole system, its docs and how to run it are in [dead-stock-doctor/dsd-platform](https://github.com/dead-stock-doctor/dsd-platform).
+
+- **Owner:** Mohammad (B), team `@dead-stock-doctor/team-orchestration`
+- **Port:** 8101
+- **Image:** `ghcr.io/dead-stock-doctor/dsd-domain-mcp:<git sha>` (and `:main`)
+
+## Run
+
+```sh
+docker build -t dsd-domain-mcp . && docker run --env-file .env -p 8101:8101 dsd-domain-mcp
+# or the whole system: see dsd-platform (make clone-all && make up)
+```
+
+## Test
+
+```sh
+uv sync
+uv run ruff check .
+uv run pytest -q
+```
+
+<!-- /repo-header -->
+
 # domain_mcp
 
 Domain MCP server: read-only tools the orchestrator uses to build an `AgentTask`.
