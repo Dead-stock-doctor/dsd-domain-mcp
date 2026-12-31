@@ -3,6 +3,14 @@
 
 Part of Dead Stock Doctor: the whole system, its docs and how to run it are in [dead-stock-doctor/dsd-platform](https://github.com/dead-stock-doctor/dsd-platform).
 
+**In short:**
+
+- MCP server with read-only tools for agents: at-risk batches, stock, day context, lessons and posteriors.
+- Gives agents data, never the power to change a price.
+- Reads the simulator's context, or dsd-context with `CONTEXT_SOURCE=live`.
+- Served at `/mcp`.
+- Owner: team-orchestration.
+
 - **Owner:** Mohammad (B), team `@dead-stock-doctor/team-orchestration`
 - **Port:** 8101
 - **Image:** `ghcr.io/dead-stock-doctor/dsd-domain-mcp:<git sha>` (and `:main`)
